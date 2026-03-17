@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RxFiles Clinical Reference Library</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f3ee;
+    --surface: #ffffff;
+    --border: #e2ddd6;
+    --text: #1a1814;
+    --text-muted: #7a7570;
+    --accent: #2d5a4f;
+    --cardiology:  #c0392b;
+    --dermatology: #e67e22;
+    --ent:         #8e44ad;
+    --elderly:     #16a085;
+    --endocrine:   #2980b9;
+    --gi:          #27ae60;
+    --gu:          #d35400;
+    --infectious:  #b03a2e;
+    --men:         #2471a3;
+    --misc:        #616a6b;
+    --neurology:   #6c3483;
+    --pain:        #922b21;
+    --psychiatry:  #1a5276;
+    --respiratory: #117a65;
+    --substance:   #784212;
+    --women:       #a93226;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+  header {
+    background:var(--accent); padding:22px 40px;
+    display:flex; align-items:center; justify-content:space-between;
+    position:sticky; top:0; z-index:100;
+    box-shadow:0 2px 12px rgba(0,0,0,0.15);
+  }
+  .header-left h1 { font-family:'DM Serif Display',serif; font-size:1.55rem; color:#fff; letter-spacing:-0.02em; }
+  .header-left p  { color:rgba(255,255,255,0.58); font-size:0.77rem; margin-top:2px; font-weight:300; }
+
+  .search-bar { position:relative; width:270px; }
+  .search-bar input {
+    width:100%; padding:9px 16px 9px 38px;
+    border-radius:7px; border:none;
+    background:rgba(255,255,255,0.14); color:#fff;
+    font-family:'DM Sans',sans-serif; font-size:0.84rem; outline:none;
+    transition:background 0.2s;
+  }
+  .search-bar input::placeholder { color:rgba(255,255,255,0.48); }
+  .search-bar input:focus { background:rgba(255,255,255,0.24); }
+  .search-icon { position:absolute; left:11px; top:50%; transform:translateY(-50%); opacity:0.55; pointer-events:none; }
+
+  .root-files {
+    background:#234f45; padding:9px 40px;
+    display:flex; gap:9px; flex-wrap:wrap;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .root-chip {
+    display:inline-flex; align-items:center; gap:6px;
+    background:rgba(255,255,255,0.11); border:1px solid rgba(255,255,255,0.2);
+    border-radius:6px; padding:5px 12px;
+    color:#fff; font-size:0.77rem; font-weight:500;
+    text-decoration:none; transition:background 0.17s;
+  }
+  .root-chip:hover { background:rgba(255,255,255,0.24); }
+
+  main { max-width:1280px; margin:0 auto; padding:26px 40px 60px; }
+
+  .section {
+    margin-bottom:12px; border-radius:9px; overflow:hidden;
+    border:1px solid var(--border); background:var(--surface);
+    box-shadow:0 1px 3px rgba(0,0,0,0.04);
+  }
+  .section-header {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:13px 18px; cursor:pointer; user-select:none;
+    border-left:4px solid var(--section-color, var(--accent));
+    transition:background 0.14s;
+  }
+  .section-header:hover { background:#faf9f7; }
+  .section-title { display:flex; align-items:center; gap:9px; }
+  .section-title h2 { font-family:'DM Serif Display',serif; font-size:0.98rem; color:var(--text); }
+  .count-badge {
+    background:var(--section-color, var(--accent)); color:#fff;
+    font-size:0.67rem; font-weight:600; padding:2px 7px;
+    border-radius:20px; opacity:0.78;
+  }
+  .chevron { transition:transform 0.22s; color:var(--text-muted); flex-shrink:0; }
+  .section.open .chevron { transform:rotate(180deg); }
+  .section-body { display:none; padding:14px 18px 18px; border-top:1px solid var(--border); }
+  .section.open .section-body { display:block; }
+
+  .sub-label {
+    font-size:0.67rem; font-weight:700; letter-spacing:0.08em;
+    text-transform:uppercase; color:var(--text-muted);
+    margin:16px 0 8px; padding-bottom:5px;
+    border-bottom:1px solid var(--border);
+  }
+  .sub-label:first-child { margin-top:0; }
+
+  .btn-grid { display:flex; flex-wrap:wrap; gap:7px; }
+
+  .pdf-btn {
+    display:inline-flex; align-items:center; gap:6px;
+    padding:6px 12px; border-radius:6px;
+    border:1px solid var(--section-color, var(--accent));
+    background:#fff; color:var(--section-color, var(--accent));
+    font-family:'DM Sans',sans-serif; font-size:0.77rem; font-weight:500;
+    text-decoration:none; cursor:pointer;
+    transition:background 0.14s, color 0.14s, transform 0.11s;
+    line-height:1.3;
+  }
+  .pdf-btn:hover { background:var(--section-color, var(--accent)); color:#fff; transform:translateY(-1px); }
+  .pdf-btn svg { flex-shrink:0; opacity:0.65; }
+  .pdf-btn:hover svg { opacity:1; }
+
+  /* folder-level buttons get a slightly different icon treatment */
+  .folder-btn {
+    display:inline-flex; align-items:center; gap:6px;
+    padding:6px 12px; border-radius:6px;
+    border:1px solid var(--section-color, var(--accent));
+    background:#fff; color:var(--section-color, var(--accent));
+    font-family:'DM Sans',sans-serif; font-size:0.77rem; font-weight:500;
+    text-decoration:none; cursor:pointer;
+    transition:background 0.14s, color 0.14s, transform 0.11s;
+    line-height:1.3;
+  }
+  .folder-btn:hover { background:var(--section-color, var(--accent)); color:#fff; transform:translateY(-1px); }
+  .folder-btn svg { flex-shrink:0; opacity:0.65; }
+  .folder-btn:hover svg { opacity:1; }
+
+  .pdf-btn.hidden { display:none; }
+  .section.all-hidden { display:none; }
+  .no-results { text-align:center; padding:60px 20px; color:var(--text-muted); font-size:0.88rem; }
+
+  @media(max-width:680px){
+    header { padding:16px 18px; flex-direction:column; gap:11px; align-items:flex-start; }
+    .search-bar { width:100%; }
+    main { padding:14px 14px 48px; }
+    .root-files { padding:9px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>RxFiles Clinical Reference</h1>
+    <p>Drug comparison charts &amp; clinical resources</p>
+  </div>
+  <div class="search-bar">
+    <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.3">
+      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+    </svg>
+    <input type="text" id="searchInput" placeholder="Search all charts…" oninput="filterCards(this.value)">
+  </div>
+</header>
+
+<div class="root-files">
+  <a class="root-chip" href="https://1drv.ms/u/c/b4801d20a3b3c3c9/IQBejHL4ahcaQJv3OgSoeeVoAWh6XPg2Bnyu5QUV3g_oNdE?e=p9yk2q" target="_blank">
+    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    Abbreviation List
+  </a>
+  <a class="root-chip" href="https://1drv.ms/u/c/b4801d20a3b3c3c9/IQBejHL4ahcaQJv3OgSoeeVoAWh6XPg2Bnyu5QUV3g_oNdE?e=p9yk2q" target="_blank">
+    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    KEY Symbols, Colours &amp; Pregnancy Categories
+  </a>
+</div>
+
+<main>
+<div id="noResults" class="no-results" style="display:none">No charts found matching your search.</div>
+
+<!-- CARDIOLOGY -->
+<div class="section open" data-section="cardiology" style="--section-color:var(--cardiology)">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="section-title"><h2>❤️ Cardiology</h2><span class="count-badge">20</span></div>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="section-body"><div class="btn-grid" id="grid-cardiology"></div></div>
+</div>
+
+<!-- DERMATOLOGY -->
+<div class="section open" data-section="dermatology" style="--section-color:var(--dermatology)">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="section-title"><h2>🩹 Dermatology</h2><span class="count-badge">4</span></div>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="section-body"><div class="btn-grid" id="grid-dermatology"></div></div>
+</div>
+
+<!-- EAR NOSE THROAT -->
+<div class="section open" data-section="ent" style="--section-color:var(--ent)">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="section-title"><h2>👂 Ear, Nose &amp; Throat</h2><span class="count-badge">3</span></div>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="section-body"><div class="btn-grid" id="grid-ent"></div></div>
+</div>
+
+<!-- ELDERLY SENIORS -->
+<div class="section open" data-section="elderly" style="--section-color:var(--elderly)">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="section-title"><h2>🏥 Elderly &amp; Seniors</h2><span class="count-badge">1</span></div>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="section-body"><div class="btn-grid" id="grid-elderly"></div></div>
+</div>
+
+<!-- ENDOCRINE & METABOLIC -->
+<div class="section open" data-section="endocrine" style="--section-color:var(--endocrine)">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="section-title"><h2>🔬 Endocrine &amp; Metabolic</h2><span class="count-badge">17</span></div>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="section-body">
+    <div class="sub-label">General</div>
+    <div class="btn-grid" id="grid-endocrine-general"></div>
+    <div class="sub-label">Diabetes</div>
+    <div class="btn-grid" id="grid-diabetes"></div>
+  </div>
+</div>
+
+<!-- GASTROINTESTINAL -->
+<div class="section open" data-section="gi" style="--section-color:var(--gi)">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="section-title"><h2>🫃 Gastrointestinal</h2><span class="count-badge">7</span></div>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="section-body"><div class="btn-grid" id="grid-gi"></div></div>
+</div>
+
+<!-- GENITOURINARY -->
+<div class="section open" data-section="gu" style="--section-color:var(--gu)">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="section-title"><h2>🫀 Genitourinary</h2><span class="count-badge">3</span></div>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="section-body"><div class="btn-grid" id="grid-gu"></div></div>
+</div>
+
+<!-- INFECTIOUS DISEASE -->
+<div class="section open" data-section="infectious" style="--section-color:var(--infectious)">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="section-title"><h2>🦠 Infectious Disease</h2><span class="count-badge">19</span></div>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="section-body"><div class="btn-grid" id="grid-infectious"></div></div>
+</div>
+
+<!-- MEN -->
+<div class="section open" data-section="men" style="--section-color:var(--men)">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="section-title"><h2>👨 Men's Health</h2><span class="count-badge">3</span></div>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="section-body"><div class="btn-grid" id="grid-men"></div></div>
+</div>
+
+<!-- MISCELLANEOUS -->
+<div class="section open" data-section="misc" style="--section-color:var(--misc)">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="section-title"><h2>📋 Miscellaneous</h2><span class="count-badge">8</span></div>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="section-body"><div class="btn-grid" id="grid-misc"></div></div>
+</div>
+
+<!-- NEUROLOGY -->
+<div class="section open" data-section="neurology" style="--section-color:var(--neurology)">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="section-title"><h2>🧠 Neurology</h2><span class="count-badge">9</span></div>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="section-body"><div class="btn-grid" id="grid-neurology"></div></div>
+</div>
+
+<!-- PAIN -->
+<div class="section open" data-section="pain" style="--section-color:var(--pain)">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="section-title"><h2>💊 Pain</h2><span class="count-badge">20</span></div>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="section-body"><div class="btn-grid" id="grid-pain"></div></div>
+</div>
+
+<!-- PSYCHIATRY -->
+<div class="section open" data-section="psychiatry" style="--section-color:var(--psychiatry)">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="section-title"><h2>🧩 Psychiatry</h2><span class="count-badge">11</span></div>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="section-body"><div class="btn-grid" id="grid-psychiatry"></div></div>
+</div>
+
+<!-- RESPIRATORY -->
+<div class="section open" data-section="respiratory" style="--section-color:var(--respiratory)">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="section-title"><h2>🫁 Respiratory</h2><span class="count-badge">7</span></div>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="section-body"><div class="btn-grid" id="grid-respiratory"></div></div>
+</div>
+
+<!-- SUBSTANCE USE DISORDER -->
+<div class="section open" data-section="substance" style="--section-color:var(--substance)">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="section-title"><h2>💉 Substance Use Disorder</h2><span class="count-badge">4</span></div>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="section-body"><div class="btn-grid" id="grid-substance"></div></div>
+</div>
+
+<!-- WOMEN OB GYNE -->
+<div class="section open" data-section="women" style="--section-color:var(--women)">
+  <div class="section-header" onclick="toggleSection(this)">
+    <div class="section-title"><h2>👩 Women's Health &amp; OB Gyne</h2><span class="count-badge">9</span></div>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="section-body"><div class="btn-grid" id="grid-women"></div></div>
+</div>
+
+</main>
+
+<script>
+// OneDrive folder/file links per section
+const links = {
+  cardiology:         "https://1drv.ms/f/c/b4801d20a3b3c3c9/IgBzxwISA8lHQpr_pdh79rRdAUO0lQcKDfR8D5aPdaAfMdQ?e=DQqqQI",
+  dermatology:        "https://1drv.ms/f/c/b4801d20a3b3c3c9/IgD8WYzxTzDmRpA1wytZ7YveAZ9omNDcEEufaO13A6GmO1Y?e=MwhvS0",
+  ent:                "https://1drv.ms/f/c/b4801d20a3b3c3c9/IgDCcqyngNA_QZtyBw7gjex9AUaAbedxfMuwjOf1AooCY1s?e=h24nzD",
+  elderly:            "https://1drv.ms/b/c/b4801d20a3b3c3c9/IQA8CWWHsY9AToo9lNdv6YJkAWQIZEdhiaFH1-hj-hWJimw?e=8tGJq8",
+  "endocrine-general":"https://1drv.ms/f/c/b4801d20a3b3c3c9/IgDWU_t7G0HfSJKbwKTAdHaNAaQW9FP-U2ik7UpOX2dXp00?e=8gJ0Vx",
+  diabetes:           "https://1drv.ms/f/c/b4801d20a3b3c3c9/IgAgAFFC1X-9TYl16VPBaNL7AUETLAVS-I4Z7GoZC4b0dxs?e=FtmljH",
+  gi:                 "https://1drv.ms/f/c/b4801d20a3b3c3c9/IgC_bAIQVEocTY83MfbiZyWZAeFfwDITf2fq56Ctr0hGsiU?e=hsyDgn",
+  gu:                 "https://1drv.ms/f/c/b4801d20a3b3c3c9/IgBlYm018HFXS6YTSLOknwDHASKtJvQI1AUZt_O6np0L0Lw?e=ekuoH3",
+  infectious:         "https://1drv.ms/f/c/b4801d20a3b3c3c9/IgAuBfTaIUopR4ln5Gan_WwIAegMIlEdph1TyUF-0j0wPz4?e=ZJs6eJ",
+  men:                "https://1drv.ms/f/c/b4801d20a3b3c3c9/IgA5GomiM7INRZ-aWx-LLoIWAee_FhcCXha94D8Dw4oDlaU?e=2rgiab",
+  misc:               "https://1drv.ms/f/c/b4801d20a3b3c3c9/IgD94ldWXXKjS6DObits2FqKAVruSacOwLsnJ03Mmo05844?e=NI8qyB",
+  neurology:          "https://1drv.ms/f/c/b4801d20a3b3c3c9/IgAWrTmaGgyOQpEHq-jqUuc9ARABdpjjNOwGT3cV2bFoBoE?e=BZQEcA",
+  pain:               "https://1drv.ms/f/c/b4801d20a3b3c3c9/IgAWI_E2jHz4S6AoDPSS19yWAXQ995-0NujMPkLvTquxhbM?e=JYoJEE",
+  psychiatry:         "https://1drv.ms/f/c/b4801d20a3b3c3c9/IgCpe72Tw35cT5HF9IgvikPIAVGN9P2MAbt9Hlr4L7E4DjE?e=kPeOSV",
+  respiratory:        "https://1drv.ms/f/c/b4801d20a3b3c3c9/IgB7FdhMeHaRQpDQaeodqJEGAaqcj64NNmh0roUxA8njx5A?e=eyjIXD",
+  substance:          "https://1drv.ms/b/c/b4801d20a3b3c3c9/IQA0wc9ZEouaRLLamkQJ1NEvAQW15fB4k_QsR1TR9hW4xpA?e=RptE6d",
+  women:              "https://1drv.ms/f/c/b4801d20a3b3c3c9/IgCR0EiV7JXRTpo4MFXlB8I_AVSSF1bbKDpz5-GNcee0uTI?e=uYObka",
+};
+
+const data = {
+  cardiology: [
+    ".HTN Guidelines","ACE Inhibitors and ARBs","Angina","Antihypertensives Summary",
+    "Antiplatelets & Antithrombotic","Atrial Fibrillation Anticoagulation Comparisons",
+    "Atrial Fibrillation","Beta-Blockers","Calcium Channel Blockers CCBs",
+    "Cardiovascular Risk Assessments & Targets","Diuretics","Dual Antiplatelet & Triple Therapy",
+    "Heart Failure – Art of Optimizing HFrEF Medications","Heart Failure","Lipid Lowering Therapy",
+    "Perioperative Antithrombotics","Post-MI Pharmacotherapy","QT Prolongation & Torsades De Pointes",
+    "Warfarin Dosing Nomograms & Tips","Warfarin Management",
+  ],
+  dermatology: ["Acne","Head Lice and Scabies","Topical Corticosteroids","Warts"],
+  ent: ["Dry Eye Disease & Ocular Allergy","Glaucoma","Intranasal Corticosteroids"],
+  elderly: ["Older Adult Drug Considerations"],
+  "endocrine-general": [
+    "Hirsutism","Osteoporosis","Testosterone Replacement – Andropause",
+    "Thyroid Disorders","Weight Loss Agents with Colour Comparison",
+  ],
+  diabetes: [
+    "Anti-Hyperglycemic (Non-Insulin) Type 2 Diabetes Agents",
+    "Anti-Hyperglycemic Agents Comparison Table","Blood Glucose Meters ie Dexcom etc",
+    "Diabetes – CV & Renal Protection","Diabetes & The Kidneys",
+    "Gestational Diabetes & T2DM in Pregnancy","Glycemic Targets",
+    "Hypoglycemia & Sick Day Management","Insulin Drug Comparison Chart",
+    "Insulin Initiation, Titration & Follow-Up in T2DM","Insulin PEN Delivery Devices","T2DM Diabetes",
+  ],
+  gi: [
+    "Colonoscopy Preparation","Constipation","GERD & Peptic Ulcer Disease",
+    "Helicobacter Pylori","IBD, Crohn's & Ulcerative Colitis",
+    "Irritable Bowel Syndrome","Nausea and Vomiting Treatments",
+  ],
+  gu: ["Erectile Dysfunction","Sexual Function, Dysfunction","Urinary Incontinence"],
+  infectious: [
+    "Acute Otitis Media","Adult Vaccines","Antibiotics Overview Oral & IV","Antifungals",
+    "Beta-Lactam Allergies","Bronchitis","Common Infections – Cat/Dog Bites, Diab Foot, Skin Trauma…",
+    "Community Acquired Pneumonia","COVID-19 Prevention & Outpatient Treatment",
+    "Hepatitis B & Hepatitis C","HIV Pre-Exposure Prophylaxis (PrEP)",
+    "Human Immunodeficiency Virus (HIV)","Influenza Antivirals","Malaria Prophylaxis",
+    "Pharyngitis","Probiotics","Rhinosinusitis","Skin & Soft Tissue Infections","Urinary Tract Infections",
+  ],
+  men: ["Erectile Dysfunction","Sexual Function, Dysfunction","Testosterone Replacement – Andropause"],
+  misc: [
+    "Anemia Iron Management","Anemia of CKD – Erythropoietin-Stimulating Agents",
+    "Drug Interactions","Evidence-Based Medicine","Herbal Drug Interactions",
+    "Hyperphosphatemia in CKD","OTC – Cough & Cold, Allergy, Dermatitis & Vitamins","Palliative Care",
+  ],
+  neurology: [
+    "Anticholinergic Agents","Dementia","Essential Tremor & Restless Legs Syndrome",
+    "Migraine Prophylaxis Colour Comparison","Migraines","Multiple Sclerosis",
+    "Older Adult Drug Considerations","Parkinson's Disease","Seizures",
+  ],
+  pain: [
+    ".Acute Pain",".Acute, Subacute Low Back Pain",
+    ".Chronic Pain Colour Comparison & Medication Regimens",".Chronic Pain Overview",
+    ".Top Pain Clinical Pearls","Acute Pain Management for People on Chronic Opioids OAT",
+    "Cannabinoids","Chronic Pain – Assessment & Management Planning",
+    "Chronic Pain – Navigating Conversations about Pain Management",
+    "Common Analgesics & Co-Analgesics for Chronic Pain","Gout","Motivational Interviewing",
+    "NSAID including COXIB Analgesics","Opioid Analgesics","Opioid Tapering",
+    "Pain – Special Populations & Circumstances","Pediatric Pain","Prescribing Opioids Safely",
+    "Rheumatoid Arthritis","Take Home Naloxone",
+  ],
+  psychiatry: [
+    "Anxiety","Attention Deficit Hyperactivity Disorder (ADHD)","Benzodiazepines",
+    "Bipolar Disorder – Overview & Mood Stabilizers","Bipolar Disorder Overview & Mood Stabilizers",
+    "Depression with Colour Comparison","Depression, Anxiety in Children & Adolescents",
+    "Hypersexuality","Psychotic Disorders – Overview & Antipsychotics",
+    "Sleep Disorders – Overview & Sedatives","Treatment-Resistant Depression",
+  ],
+  respiratory: [
+    "Asthma with Colour Comparison","Chronic Obstructive Pulmonary Disease (COPD)",
+    "Cystic Fibrosis","Inhalers","OTC – Cough & Cold, Allergy, Dermatitis & Vitamins",
+    "Smoking Cessation","Solid Organ Transplant",
+  ],
+  substance: [
+    "Alcohol Use Disorder","Opioid Use Disorder with Colour Comparison",
+    "Stimulant Use Disorder","Substance Use Disorder Overview",
+  ],
+  women: [
+    "Abnormal Uterine Bleeding","Contraception Birth Control Colour Comparison Chart",
+    "Gestational Diabetes & T2DM in Pregnancy","Hirsutism","Menopause HRT Safety & Efficacy",
+    "Menopause","Osteoporosis","Pregnancy","Urinary Incontinence",
+  ],
+};
+
+// PDF/folder icon
+const fileIcon = `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`;
+
+// Build buttons — each one links to the section's OneDrive folder
+Object.entries(data).forEach(([key, titles]) => {
+  const grid = document.getElementById('grid-' + key);
+  if (!grid) return;
+  // resolve section link: endocrine-general uses endocrine-general key, diabetes uses diabetes key
+  const url = links[key] || links[key.split('-')[0]];
+  titles.forEach(title => {
+    const a = document.createElement('a');
+    a.className = 'pdf-btn';
+    a.href = url;
+    a.target = '_blank';
+    a.dataset.title = title.toLowerCase();
+    a.innerHTML = fileIcon + title;
+    grid.appendChild(a);
+  });
+});
+
+function toggleSection(header) {
+  header.closest('.section').classList.toggle('open');
+}
+
+function filterCards(query) {
+  const q = query.toLowerCase().trim();
+  let anyVisible = false;
+  document.querySelectorAll('.section[data-section]').forEach(section => {
+    const btns = section.querySelectorAll('.pdf-btn');
+    let hit = false;
+    btns.forEach(btn => {
+      const match = !q || btn.dataset.title.includes(q);
+      btn.classList.toggle('hidden', !match);
+      if (match) hit = true;
+    });
+    section.classList.toggle('all-hidden', !hit);
+    if (hit) { anyVisible = true; if (q) section.classList.add('open'); }
+  });
+  document.getElementById('noResults').style.display = anyVisible ? 'none' : 'block';
+}
+</script>
+</body>
+</html>
